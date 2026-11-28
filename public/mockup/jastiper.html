@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kongsi Dagang — Mockup Jastiper (Meeting)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parchment:#F6E7C7;--parchment-2:#EFD9AF;--parchment-3:#FBEDD2;
+  --grenadine:#D0451F;--grenadine-d:#A9370F;--beeswax:#E7A24A;--beeswax-d:#C9852F;
+  --sage:#A9C6AE;--olive:#77804C;--indigo:#16495D;--indigo-d:#0E3543;
+  --ink:#3A2417;--ink-soft:#6A5540;--green-ok:#4C7A4E;--red-bad:#B23A1E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Work Sans','Segoe UI',sans-serif;color:var(--ink);background:var(--parchment);line-height:1.5;padding-bottom:90px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E")}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px;position:relative;z-index:2}
+a{color:inherit;cursor:pointer;text-decoration:none}
+button{font:inherit}
+.jump{position:sticky;top:0;z-index:80;background:#241a12;border-bottom:2px solid #000}
+.jump-in{max-width:1080px;margin:0 auto;padding:8px 18px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jump b{color:var(--beeswax);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-right:4px}
+.jump button{background:transparent;border:1px solid rgba(246,231,199,.25);color:#D9C7A8;font-size:11px;font-weight:600;padding:5px 10px;border-radius:3px;cursor:pointer}
+.jump button:hover,.jump button.active{background:var(--beeswax);color:var(--ink);border-color:var(--beeswax)}
+.topbar{position:sticky;top:41px;z-index:70;background:var(--parchment);border-bottom:2px solid var(--ink)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:22px;color:var(--indigo)}
+.logo span{color:var(--grenadine)}
+.badge-mock{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--grenadine);color:var(--parchment);padding:4px 8px;border:1.5px solid var(--ink);border-radius:20px}
+.page{display:none;padding:28px 0 40px;animation:fade .2s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.kicker{font-family:'Fraunces',Georgia,serif;font-style:italic;color:var(--grenadine);font-size:15px;font-weight:600}
+.h1{font-family:'Fraunces',Georgia,serif;font-weight:900;color:var(--indigo);font-size:clamp(30px,6vw,48px);line-height:1;letter-spacing:-.5px}
+.h2{font-family:'Fraunces',Georgia,serif;font-weight:900;color:var(--indigo);font-size:24px;line-height:1.1}
+.muted{color:var(--ink-soft);font-size:14px}
+.card{background:var(--parchment-3);border:2px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink)}
+.card-pad{padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;padding:11px 18px;border-radius:3px;border:2px solid var(--ink);cursor:pointer;text-decoration:none;transition:.12s}
+.btn:hover{transform:translate(2px,2px)}
+.btn-primary{background:var(--grenadine);color:var(--parchment);box-shadow:4px 4px 0 var(--ink)}
+.btn-primary:hover{box-shadow:2px 2px 0 var(--ink)}
+.btn-gold{background:var(--beeswax);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn-gold:hover{box-shadow:2px 2px 0 var(--ink)}
+.btn-ghost{background:var(--parchment);color:var(--ink);box-shadow:4px 4px 0 rgba(58,36,23,.22)}
+.btn-ghost:hover{background:var(--parchment-2);box-shadow:2px 2px 0 rgba(58,36,23,.22)}
+.btn-block{width:100%}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;border:1.5px solid var(--ink);background:var(--parchment)}
+.pill-sage{background:var(--sage)} .pill-gold{background:var(--beeswax)} .pill-live{background:var(--grenadine);color:var(--parchment)} .pill-indigo{background:var(--indigo);color:var(--parchment)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g3{grid-template-columns:1fr 1fr}} @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--olive)}
+.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:2px solid var(--ink);border-radius:3px;background:#fffdf7;font:inherit;color:var(--ink)}
+.field textarea{min-height:90px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.chip{padding:8px 12px;border:2px solid var(--ink);border-radius:3px;background:var(--parchment);font-size:12px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--indigo);color:var(--parchment)}
+.hero{padding:24px 0 10px}
+.hero p{max-width:680px;margin-top:12px}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+@media(max-width:720px){.statrow{grid-template-columns:1fr 1fr}}
+.stat{padding:14px;border:2px solid var(--ink);background:var(--parchment-3);border-radius:4px;box-shadow:3px 3px 0 var(--ink)}
+.stat .n{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:28px;color:var(--indigo);line-height:1}
+.stat .l{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--olive);margin-top:4px}
+.listing{display:flex;flex-direction:column}
+.listing .img{height:130px;border-bottom:2px solid var(--ink);background:linear-gradient(135deg,var(--sage),var(--parchment-2));display:flex;align-items:center;justify-content:center;color:var(--indigo);font-family:'Fraunces',serif;font-weight:900;font-size:22px}
+.listing .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.listing .title{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:19px;color:var(--indigo);line-height:1.15}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.price{font-family:'Fraunces',Georgia,serif;font-weight:900;color:var(--grenadine);font-size:20px}
+.note{font-size:12px;color:var(--ink-soft);background:var(--parchment-2);border:1.5px dashed var(--olive);padding:10px 12px;border-radius:4px}
+.split{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.kwitansi{background:var(--indigo);color:var(--parchment);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:4px;padding:20px;position:relative;overflow:hidden}
+.kwitansi:after{content:"DITAHAN";position:absolute;top:18px;right:-28px;transform:rotate(18deg);background:var(--grenadine);color:var(--parchment);font-weight:800;font-size:11px;letter-spacing:2px;padding:6px 34px;border:2px solid var(--ink)}
+.kwitansi .cap{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--beeswax);font-weight:700}
+.kwitansi .amt{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:34px;margin:6px 0}
+.kwitansi .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(246,231,199,.2);font-size:13px}
+.kwitansi .row b{color:var(--beeswax)}
+.timeline{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--ink);background:var(--parchment-3);border-radius:4px}
+.step .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--parchment);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.step.done .dot{background:var(--sage)} .step.active .dot{background:var(--beeswax)}
+.step h4{font-size:14px;font-weight:800;color:var(--indigo)} .step p{font-size:12px;color:var(--ink-soft)}
+.warn{background:#FFF3CD;border:2px solid var(--beeswax-d);color:#5a3a00;padding:12px 14px;border-radius:4px;font-size:13px}
+.ok{background:#E4EFE5;border:2px solid var(--green-ok);color:#1f4420;padding:12px 14px;border-radius:4px;font-size:13px}
+.flowbar{position:fixed;left:0;right:0;bottom:0;z-index:75;background:var(--indigo-d);border-top:3px solid var(--ink);padding:10px 14px}
+.flowbar-in{max-width:1080px;margin:0 auto;display:flex;gap:8px;overflow:auto}
+.flowbar a{white-space:nowrap;font-size:12px;font-weight:700;color:#D9C7A8;padding:7px 10px;border:1px solid rgba(246,231,199,.25);border-radius:3px}
+.flowbar a.active{background:var(--beeswax);color:var(--ink);border-color:var(--beeswax)}
+.back{display:inline-flex;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--grenadine)}
+table.simple{width:100%;border-collapse:separate;border-spacing:0;border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--parchment-3)}
+table.simple th,table.simple td{padding:10px 12px;font-size:13px;text-align:left;border-top:1px solid rgba(58,36,23,.15)}
+table.simple th{background:var(--indigo);color:var(--parchment);border-top:0;font-family:'Fraunces',Georgia,serif}
+</style>
+</head>
+<body>
+<div class="jump">
+  <div class="jump-in">
+    <b>Mockup Meeting</b>
+    <button class="active" data-go="katalog" onclick="go('katalog',this)">Katalog</button>
+    <button data-go="buka" onclick="go('buka',this)">Buka Jastip</button>
+    <button data-go="minta" onclick="go('minta',this)">Minta Titip</button>
+    <button data-go="detail" onclick="go('detail',this)">Detail</button>
+    <button data-go="bukti" onclick="go('bukti',this)">Bukti Beli</button>
+    <button data-go="serah" onclick="go('serah',this)">Serah Terima</button>
+  </div>
+</div>
+<div class="topbar"><div class="topbar-in">
+  <div class="logo">Kongsi <span>Dagang</span></div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="pill pill-sage">Jastiper</span><span class="badge-mock">MOCKUP · TANPA BAYAR NYATA</span></div>
+</div></div>
+
+<!-- KATALOG -->
+<section id="katalog" class="page active"><div class="wrap">
+  <div class="hero">
+    <div class="kicker">Jastiper — titip beli, transparan</div>
+    <h1 class="h1">Katalog Open Jastip &amp; Minta Titip</h1>
+    <p class="muted">Jelajah tanpa login. Dana Jastip ditahan sampai serah terima selesai. Angka platform yang belum final ditandai jelas.</p>
+  </div>
+  <div class="statrow">
+    <div class="stat"><div class="n">12</div><div class="l">Open Jastip aktif</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">Minta Titip terbuka</div></div>
+    <div class="stat"><div class="n">100%</div><div class="l">Dana ditahan</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">Pembayaran nyata</div></div>
+  </div>
+  <div class="chips" id="filterChips">
+    <button class="chip on" onclick="filterCards('all',this)">Semua</button>
+    <button class="chip" onclick="filterCards('open',this)">Open Jastip</button>
+    <button class="chip" onclick="filterCards('minta',this)">Minta Titip</button>
+  </div>
+  <div class="grid g3" id="cards">
+    <article class="card listing" data-type="open">
+      <div class="img">🍪</div>
+      <div class="body">
+        <div class="meta"><span class="pill pill-gold">Open Jastip</span><span class="pill">Kuota 3/10</span></div>
+        <div class="title">Bika Ambon Zulaikha — Medan</div>
+        <div class="muted">Jastiper berangkat 30 Nov. Titip per kotak, foto bukti wajib.</div>
+        <div class="price">Rp 85.000 <span class="muted" style="font-size:12px;font-weight:500">/ kotak (estimasi)</span></div>
+        <div class="note">Biaya Layanan & ongkir: <b>BUTUH KEPUTUSAN TARA</b> — ditampilkan estimasi, belum final.</div>
+        <div style="display:flex;gap:8px;margin-top:auto"><a class="btn btn-primary" onclick="go('detail')">Lihat Detail</a><a class="btn btn-ghost" onclick="go('buka')">Buka Serupa</a></div>
+      </div>
+    </article>
+    <article class="card listing" data-type="minta">
+      <div class="img" style="background:linear-gradient(135deg,var(--beeswax),var(--parchment-2))">🎒</div>
+      <div class="body">
+        <div class="meta"><span class="pill pill-sage">Minta Titip</span><span class="pill">1 penawaran</span></div>
+        <div class="title">Tas Eiger Daypack — Bandung</div>
+        <div class="muted">Pemesan mencari Jastiper yang sedang ke toko resmi Eiger.</div>
+        <div class="price">Dana Jastip Ditahan</div>
+        <div class="note">Pemesan menyetor Dana Jastip; dilepas setelah serah terima/konfirmasi.</div>
+        <div style="display:flex;gap:8px;margin-top:auto"><a class="btn btn-primary" onclick="go('detail')">Lihat Detail</a><a class="btn btn-ghost" onclick="go('minta')">Buat Minta Titip</a></div>
+      </div>
+    </article>
+    <article class="card listing" data-type="open">
+      <div class="img" style="background:linear-gradient(135deg,#dbe7f0,var(--parchment-2))">👟</div>
+      <div class="body">
+        <div class="meta"><span class="pill pill-gold">Open Jastip</span><span class="pill">Kuota 1/5</span></div>
+        <div class="title">Sneakers Pasar Senen — Jakarta</div>
+        <div class="muted">Tenggat bayar 12 jam setelah ambil slot. Bukti beli wajib sebelum serah terima.</div>
+        <div class="price">Rp 350.000 <span class="muted" style="font-size:12px;font-weight:500">/ pasang (estimasi)</span></div>
+        <div class="note">Harga turun = refund penuh ke Dana Jastip pemesan (K7).</div>
+        <div style="display:flex;gap:8px;margin-top:auto"><a class="btn btn-primary" onclick="go('detail')">Lihat Detail</a><a class="btn btn-ghost" onclick="go('buka')">Buka Serupa</a></div>
+      </div>
+    </article>
+  </div>
+  <div class="card card-pad" style="margin-top:24px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div><div class="h2" style="font-size:20px">Punya rencana belanja?</div><div class="muted">Buka Open Jastip atau buat Minta Titip. Guest bisa jelajah; login diminta saat komitmen.</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" onclick="go('buka')">Buka Jastip</a><a class="btn btn-ghost" onclick="go('minta')">Minta Titip</a></div>
+  </div>
+</div></section>
+
+<!-- BUKA JASTIP -->
+<section id="buka" class="page"><div class="wrap">
+  <a class="back" onclick="go('katalog')">← Kembali ke Katalog</a>
+  <div class="kicker">Form Jastiper</div>
+  <h1 class="h1" style="font-size:38px">Buka Jastip</h1>
+  <p class="muted" style="margin:10px 0 20px;max-width:700px">Buat penawaran Open Jastip. Semua angka biaya platform ditampilkan sebagai estimasi sampai keputusan Tara final. Tidak ada pembayaran nyata.</p>
+  <div class="split">
+    <div class="card card-pad">
+      <div class="field"><label>Judul / Barang</label><input value="Bika Ambon Zulaikha — Medan" /></div>
+      <div class="field"><label>Kota / Lokasi Belanja</label><input value="Medan, Sumatera Utara" /></div>
+      <div class="grid g2">
+        <div class="field"><label>Kuota</label><input value="10" inputmode="numeric" /></div>
+        <div class="field"><label>Tenggat bayar</label><input value="12 jam setelah ambil slot" /></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Estimasi harga barang</label><input value="Rp 85.000 / kotak" /></div>
+        <div class="field"><label>Estimasi ongkir</label><input value="BUTUH KEPUTUSAN TARA" /></div>
+      </div>
+      <div class="field"><label>Catatan untuk pemesan</label><textarea>Foto bukti beli wajib. Harga turun = refund penuh. Dana Jastip ditahan sampai serah terima.</textarea></div>
+      <div class="warn">Gerbang Masuk/Daftar hanya muncul saat tombol komitmen/publish ditekan. Mockup ini tidak memproses pembayaran nyata.</div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <a class="btn btn-primary" onclick="go('detail')">Simpan &amp; Lihat Detail</a>
+        <a class="btn btn-ghost" onclick="go('katalog')">Batal</a>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="h2" style="font-size:20px;margin-bottom:10px">Aturan kunci</div>
+      <div class="timeline">
+        <div class="step active"><div class="dot">1</div><div><h4>Kuota & slot</h4><p>Kuota total + per pemesan, 1 slot per pemesan, Minta Titip boleh agregasi (K2).</p></div></div>
+        <div class="step"><div class="dot">2</div><div><h4>Dana Jastip ditahan</h4><p>Dana ditahan sampai serah terima selesai. Tidak menghasilkan manfaat (K8).</p></div></div>
+        <div class="step"><div class="dot">3</div><div><h4>Bukti beli wajib</h4><p>Foto, metadata waktu server, hash file, lokasi kota/provinsi saja.</p></div></div>
+        <div class="step"><div class="dot">4</div><div><h4>Sengketa</h4><p>Pembatalan hanya lewat sengketa; bukti foto wajib (K5).</p></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- MINTA TITIP -->
+<section id="minta" class="page"><div class="wrap">
+  <a class="back" onclick="go('katalog')">← Kembali ke Katalog</a>
+  <div class="kicker">Form Pemesan</div>
+  <h1 class="h1" style="font-size:38px">Minta Titip</h1>
+  <p class="muted" style="margin:10px 0 20px;max-width:700px">Buat permintaan titip beli. Guest bisa membuat draft; komitmen bayar memicu gerbang masuk. Satu permintaan = satu penawaran.</p>
+  <div class="split">
+    <div class="card card-pad">
+      <div class="field"><label>Barang yang dicari</label><input value="Tas Eiger Daypack 20L" /></div>
+      <div class="field"><label>Lokasi / kota target</label><input value="Bandung" /></div>
+      <div class="grid g2">
+        <div class="field"><label>Budget maksimal</label><input value="Rp 450.000" /></div>
+        <div class="field"><label>Jumlah</label><input value="1" inputmode="numeric" /></div>
+      </div>
+      <div class="field"><label>Catatan</label><textarea>Warna hitam, ukuran 20L. Sertakan foto nota dan label toko resmi.</textarea></div>
+      <div class="note">Dana Jastip akan ditahan. Harga naik perlu konfirmasi; harga turun refund penuh. Tidak ada pembayaran nyata di mockup ini.</div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <a class="btn btn-primary" onclick="go('detail')">Kirim Permintaan</a>
+        <a class="btn btn-ghost" onclick="go('katalog')">Batal</a>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="h2" style="font-size:20px;margin-bottom:10px">Apa yang pemesan lihat</div>
+      <table class="simple">
+        <tr><th>Item</th><th>Status</th></tr>
+        <tr><td>Dana Jastip</td><td><span class="pill pill-indigo">DITAHAN</span></td></tr>
+        <tr><td>Biaya Layanan</td><td>Estimasi · belum final</td></tr>
+        <tr><td>Ongkir</td><td>Pemesan tanggung (K7)</td></tr>
+        <tr><td>Harga turun</td><td>Refund penuh</td></tr>
+        <tr><td>Sengketa</td><td>Bukti foto wajib</td></tr>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<!-- DETAIL -->
+<section id="detail" class="page"><div class="wrap">
+  <a class="back" onclick="go('katalog')">← Kembali ke Katalog</a>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+    <span class="pill pill-gold">Open Jastip</span><span class="pill pill-sage">Kuota 3/10</span><span class="pill">Tenggat bayar 12 jam</span>
+  </div>
+  <h1 class="h1" style="font-size:38px">Bika Ambon Zulaikha — Medan</h1>
+  <p class="muted" style="margin:8px 0 20px">Jastiper: @dina.medan · Berangkat 30 Nov · Serah terima dua pihak / resi manual.</p>
+
+  <div class="split">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="kwitansi">
+        <div class="cap">Kwitansi Dana Jastip</div>
+        <div class="amt">Rp 85.000</div>
+        <div class="row"><span>Status dana</span><b>DITAHAN</b></div>
+        <div class="row"><span>Harga barang (snapshot)</span><b>Rp 85.000</b></div>
+        <div class="row"><span>Biaya Layanan</span><b>Estimasi · belum final</b></div>
+        <div class="row"><span>Ongkir</span><b>Estimasi · belum final</b></div>
+        <div class="row"><span>Pencairan Jastiper</span><b>Setelah serah terima</b></div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="h2" style="font-size:20px;margin-bottom:10px">Kalkulator Biaya (snapshot)</div>
+        <table class="simple">
+          <tr><th>Komponen</th><th>Nilai</th></tr>
+          <tr><td>Harga barang</td><td>Rp 85.000</td></tr>
+          <tr><td>Biaya Layanan platform</td><td><span class="pill">BUTUH KEPUTUSAN TARA</span></td></tr>
+          <tr><td>Ongkir</td><td><span class="pill">BUTUH KEPUTUSAN TARA</span></td></tr>
+          <tr><td>Total estimasi</td><td><b>Belum final</b></td></tr>
+        </table>
+        <div class="warn" style="margin-top:12px">Harga naik: pembelian terkunci sampai tambahan Dana Jastip dilunasi. Harga turun: refund penuh ke Dana Jastip pemesan.</div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="h2" style="font-size:20px;margin-bottom:10px">Linimasa Status</div>
+        <div class="timeline">
+          <div class="step done"><div class="dot">1</div><div><h4>Slot diambil</h4><p>Pemesan mengambil 1 slot dari kuota 10.</p></div></div>
+          <div class="step done"><div class="dot">2</div><div><h4>Dana Jastip Ditahan</h4><p>Dana masuk status ditahan, belum dicairkan.</p></div></div>
+          <div class="step active"><div class="dot">3</div><div><h4>Menunggu pembelian</h4><p>Jastiper akan membeli dan mengunggah Bukti Beli.</p></div></div>
+          <div class="step"><div class="dot">4</div><div><h4>Bukti Beli</h4><p>Foto + metadata server + hash + lokasi kota/provinsi.</p></div></div>
+          <div class="step"><div class="dot">5</div><div><h4>Serah Terima</h4><p>Dua pihak konfirmasi atau resi manual + auto-confirm.</p></div></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <a class="btn btn-gold" onclick="go('bukti')">Lihat Bukti Beli</a>
+          <a class="btn btn-ghost" onclick="go('serah')">Lihat Serah Terima</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card card-pad">
+        <div class="h2" style="font-size:20px;margin-bottom:10px">Aksi Mockup</div>
+        <div class="field"><label>Pratinjau status</label>
+          <select id="statusSelect" onchange="previewStatus()">
+            <option value="menunggu">Menunggu pembelian</option>
+            <option value="beli">Sedang membeli</option>
+            <option value="bukti">Bukti beli diunggah</option>
+            <option value="serah">Serah terima</option>
+            <option value="selesai">Selesai</option>
+            <option value="sengketa">Sengketa (dana ditahan)</option>
+          </select>
+        </div>
+        <div id="statusPreview" class="ok">Status: Menunggu pembelian. Jastiper belum bisa cairkan dana.</div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-block" onclick="go('bukti')">Buka Halaman Bukti</a>
+          <a class="btn btn-ghost btn-block" onclick="go('serah')">Buka Halaman Serah Terima</a>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="h2" style="font-size:20px;margin-bottom:10px">Aturan penting</div>
+        <ul style="padding-left:18px;font-size:13px;color:var(--ink-soft);display:flex;flex-direction:column;gap:8px">
+          <li>Dana Jastip ditahan; tidak menghasilkan manfaat (K8).</li>
+          <li>Harga turun: refund penuh (K7).</li>
+          <li>Pembatalan hanya lewat sengketa; bukti foto wajib (K5).</li>
+          <li>Tenggat bayar 12 jam; bukti 72 jam; auto-confirm 72 jam (K4).</li>
+          <li>Tidak ada pembayaran nyata / order produksi di mockup.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- BUKTI BELI -->
+<section id="bukti" class="page"><div class="wrap">
+  <a class="back" onclick="go('detail')">← Kembali ke Detail</a>
+  <div class="kicker">Langkah 4</div>
+  <h1 class="h1" style="font-size:38px">Bukti Beli</h1>
+  <p class="muted" style="margin:8px 0 20px">Bukti privat — belum dipublikasikan. Tidak ada toggle publikasi. Metadata waktu dari server.</p>
+  <div class="split">
+    <div class="card card-pad">
+      <div class="field"><label>Foto Bukti (kamera)</label>
+        <div style="border:2px dashed var(--olive);border-radius:4px;background:var(--parchment-2);height:220px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--ink-soft)">
+          <div style="font-size:42px">📷</div><div style="font-weight:700">Ambil foto / unggah bukti</div><div style="font-size:12px">capture="environment" · mockup</div>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Waktu server</label><input value="2026-11-28 14:32:11 WIB" readonly /></div>
+        <div class="field"><label>Hash file</label><input value="sha256: 8f3a...c91d (contoh)" readonly /></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Lokasi (kota/provinsi)</label><input value="Medan, Sumatera Utara" readonly /></div>
+        <div class="field"><label>Status privasi</label><input value="Bukti privat — belum dipublikasikan" readonly /></div>
+      </div>
+      <div class="field"><label>Catatan Jastiper</label><textarea>Barang dibeli di gerai resmi. Nota terlampir di foto. Harga sesuai snapshot.</textarea></div>
+      <div class="ok">Bukti beli valid akan mengubah status menjadi "Bukti beli diunggah" dan membuka langkah Serah Terima.</div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <a class="btn btn-primary" onclick="go('serah')">Simpan &amp; Lanjut Serah Terima</a>
+        <a class="btn btn-ghost" onclick="go('detail')">Kembali</a>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="h2" style="font-size:20px;margin-bottom:10px">Checklist Bukti</div>
+      <div class="timeline">
+        <div class="step done"><div class="dot">✓</div><div><h4>Foto jelas</h4><p>Barang/nota terlihat, tidak buram.</p></div></div>
+        <div class="step done"><div class="dot">✓</div><div><h4>Metadata server</h4><p>captured_at diambil dari waktu server.</p></div></div>
+        <div class="step done"><div class="dot">✓</div><div><h4>Hash file</h4><p>Sidik jari file disimpan untuk audit.</p></div></div>
+        <div class="step done"><div class="dot">✓</div><div><h4>Lokasi kasar</h4><p>Hanya kota/provinsi, bukan koordinat presisi.</p></div></div>
+        <div class="step active"><div class="dot">!</div><div><h4>Privat</h4><p>Tidak dipublikasikan ke katalog publik.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- SERAH TERIMA -->
+<section id="serah" class="page"><div class="wrap">
+  <a class="back" onclick="go('detail')">← Kembali ke Detail</a>
+  <div class="kicker">Langkah 5</div>
+  <h1 class="h1" style="font-size:38px">Serah Terima</h1>
+  <p class="muted" style="margin:8px 0 20px">Dana Jastip baru dicairkan setelah serah terima selesai. Sengketa menahan pencairan.</p>
+  <div class="split">
+    <div class="card card-pad">
+      <div class="h2" style="font-size:20px;margin-bottom:12px">Pilih mode serah terima</div>
+      <div class="chips">
+        <button class="chip on" id="modeDua" onclick="setMode('dua')">Dua pihak</button>
+        <button class="chip" id="modeResi" onclick="setMode('resi')">Resi manual</button>
+      </div>
+      <div id="modeDuaBox">
+        <div class="ok">Dua pihak: pemesan dan Jastiper sama-sama konfirmasi. Setelah keduanya konfirmasi, status menjadi <b>selesai</b> dan pencairan diproses.</div>
+        <table class="simple" style="margin-top:12px"><tr><th>Pihak</th><th>Konfirmasi</th></tr>
+          <tr><td>Pemesan</td><td><span class="pill pill-sage">Sudah konfirmasi</span></td></tr>
+          <tr><td>Jastiper</td><td><span class="pill pill-gold">Menunggu</span></td></tr></table>
+      </div>
+      <div id="modeResiBox" style="display:none">
+        <div class="warn">Resi manual: Jastiper mengunggah nomor resi. Pemesan punya waktu konfirmasi; jika tidak ada respons, auto-confirm berlaku setelah <b>72 jam</b> (K4).</div>
+        <div class="field" style="margin-top:12px"><label>Nomor Resi</label><input value="JNE 8821 3344 5566" /></div>
+        <div class="field"><label>Kurir</label><input value="JNE Reguler" /></div>
+      </div>
+
+      <div style="margin-top:16px" class="field"><label>Status pencairan</label>
+        <div id="pencairan" class="pill pill-indigo" style="display:inline-flex">DITAHAN — menunggu serah terima</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <a class="btn btn-primary" onclick="selesaiSerah()">Konfirmasi Selesai</a>
+        <a class="btn btn-ghost" onclick="bukaSengketa()">Buka Sengketa</a>
+      </div>
+      <div id="serahMsg" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="h2" style="font-size:20px;margin-bottom:10px">Ringkasan order</div>
+      <table class="simple">
+        <tr><th>Field</th><th>Nilai</th></tr>
+        <tr><td>Order</td><td>JTP-MOCK-001</td></tr>
+        <tr><td>Barang</td><td>Bika Ambon Zulaikha</td></tr>
+        <tr><td>Dana Jastip</td><td>Rp 85.000 (ditahan)</td></tr>
+        <tr><td>Bukti beli</td><td><span class="pill pill-sage">Ada</span></td></tr>
+        <tr><td>Mode</td><td id="modeLabel">Dua pihak</td></tr>
+        <tr><td>Pencairan</td><td id="pencairanRow">Ditahan</td></tr>
+      </table>
+      <div class="note" style="margin-top:12px">Sengketa: pembatalan hanya lewat sengketa, bukti foto wajib, pencairan dibekukan + sanksi (K5). Tidak ada pembayaran nyata.</div>
+    </div>
+  </div>
+</div></section>
+
+<div class="flowbar"><div class="flowbar-in">
+  <a id="nav-katalog" class="active" onclick="go('katalog')">1. Katalog</a>
+  <a id="nav-buka" onclick="go('buka')">2a. Buka Jastip</a>
+  <a id="nav-minta" onclick="go('minta')">2b. Minta Titip</a>
+  <a id="nav-detail" onclick="go('detail')">3. Detail</a>
+  <a id="nav-bukti" onclick="go('bukti')">4. Bukti Beli</a>
+  <a id="nav-serah" onclick="go('serah')">5. Serah Terima</a>
+</div></div>
+
+<script>
+function go(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(id); if(el) el.classList.add('active');
+  document.querySelectorAll('.jump button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.flowbar a').forEach(a=>a.classList.remove('active'));
+  const jb=document.querySelector('.jump button[data-go="'+id+'"]'); if(jb) jb.classList.add('active');
+  const nb=document.getElementById('nav-'+id); if(nb) nb.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function filterCards(type,btn){
+  document.querySelectorAll('#filterChips .chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#cards .listing').forEach(c=>{
+    c.style.display=(type==='all'||c.dataset.type===type)?'flex':'none';
+  });
+}
+function previewStatus(){
+  const v=document.getElementById('statusSelect').value;
+  const box=document.getElementById('statusPreview');
+  const map={
+    menunggu:['ok','Status: Menunggu pembelian. Jastiper belum bisa cairkan dana.'],
+    beli:['warn','Status: Sedang membeli. Dana tetap ditahan sampai serah terima.'],
+    bukti:['ok','Status: Bukti beli diunggah. Lanjut ke serah terima.'],
+    serah:['warn','Status: Serah terima menunggu konfirmasi. Dana masih ditahan.'],
+    selesai:['ok','Status: Selesai. Dua pihak konfirmasi terpenuhi; pencairan dapat diproses sesuai aturan.'],
+    sengketa:['warn','Status: Sengketa dibuka. Pencairan DITAHAN sampai Admin Sengketa memutus. Bukti foto wajib.']
+  };
+  const m=map[v]||map.menunggu;
+  box.className=m[0]; box.textContent=m[1];
+}
+function setMode(mode){
+  document.getElementById('modeDua').classList.toggle('on',mode==='dua');
+  document.getElementById('modeResi').classList.toggle('on',mode==='resi');
+  document.getElementById('modeDuaBox').style.display=mode==='dua'?'block':'none';
+  document.getElementById('modeResiBox').style.display=mode==='resi'?'block':'none';
+  document.getElementById('modeLabel').textContent=mode==='dua'?'Dua pihak':'Resi manual';
+}
+function selesaiSerah(){
+  document.getElementById('pencairan').className='pill pill-sage';
+  document.getElementById('pencairan').textContent='SIAP DICAIRKAN — serah terima selesai';
+  document.getElementById('pencairanRow').textContent='Siap dicairkan (setelah aturan K4)';
+  document.getElementById('serahMsg').innerHTML='<div class="ok">Serah terima dikonfirmasi (mockup). Dana Jastip tidak dicairkan otomatis di mockup ini; tidak ada pembayaran nyata.</div>';
+}
+function bukaSengketa(){
+  document.getElementById('pencairan').className='pill pill-live';
+  document.getElementById('pencairan').textContent='DITAHAN — sengketa dibuka';
+  document.getElementById('pencairanRow').textContent='Ditahan (sengketa)';
+  document.getElementById('serahMsg').innerHTML='<div class="warn">Sengketa dibuka (mockup). Pencairan dibekukan. Pembatalan hanya lewat sengketa; bukti foto wajib.</div>';
+}
+</script>
+</body>
+</html>
