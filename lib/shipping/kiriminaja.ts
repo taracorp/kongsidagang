@@ -453,3 +453,20 @@ export function tokenWebhook(): string | null {
   if (saklarUji("KIRIMINAJA_MOCK")) return "tiruan";
   return null;
 }
+
+/**
+ * Semua token Bearer yang DITERIMA di webhook. Selain KIRIMINAJA_API_KEY (akun produksi), boleh ada
+ * token tambahan lewat KIRIMINAJA_WEBHOOK_TOKENS (pisah koma) — dipakai saat UAT: callback dari akun
+ * SANDBOX ditandatangani dengan key sandbox, sedangkan URL callback menunjuk ke produksi. Tanpa ini,
+ * produksi (tanpa key) membalas 401 ke semua callback. Tetap aman: hanya token yang cocok persis lolos.
+ */
+export function tokenWebhookSet(): string[] {
+  const set = new Set<string>();
+  const utama = tokenWebhook();
+  if (utama) set.add(utama);
+  for (const t of (process.env.KIRIMINAJA_WEBHOOK_TOKENS ?? "").split(",")) {
+    const v = t.trim();
+    if (v) set.add(v);
+  }
+  return [...set];
+}

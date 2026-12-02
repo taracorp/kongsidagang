@@ -56,7 +56,8 @@ const WILAYAH_TUJUAN: Wilayah = {
 };
 
 const SKENARIO = [
-  { kode: "berat", nama: "Berat barang > berat volume", weight_g: 1000, length_cm: 10, width_cm: 10, height_cm: 10 },
+  // Berat barang > berat volume: berat min 3 kg, volume maks 10×10×10 (= 167 g volumetrik) — sesuai arahan UAT KiriminAja.
+  { kode: "berat", nama: "Berat barang > berat volume", weight_g: 3000, length_cm: 10, width_cm: 10, height_cm: 10 },
   { kode: "volume", nama: "Berat volume > berat barang", weight_g: 300, length_cm: 30, width_cm: 20, height_cm: 15 },
 ] as const;
 
