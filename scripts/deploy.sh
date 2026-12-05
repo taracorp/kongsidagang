@@ -16,11 +16,13 @@ git pull --ff-only
 echo "== npm ci (postinstall: prisma generate)"
 npm ci
 
-echo "== migrasi DB produksi"
-npx prisma migrate deploy
-
 echo "== build"
 npm run build
+
+# Build harus berhasil sebelum skema produksi berubah. Bila build gagal,
+# aplikasi lama dan skema produksinya tetap dapat melayani pengguna.
+echo "== migrasi DB produksi"
+npx prisma migrate deploy
 
 echo "== pm2"
 if pm2 describe "$NAME" >/dev/null 2>&1; then

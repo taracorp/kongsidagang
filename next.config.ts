@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Repo standalone: lockfile di direktori induk tidak boleh menjadi root Turbopack.
+  turbopack: { root: process.cwd() },
   // "Loji" diganti "Lapak" (Okt 2026): tautan lama tetap jalan.
   async redirects() {
     return [

@@ -29,6 +29,7 @@ const items: Item[] = [
   { href: "/admin/saudagar", label: "Saudagar", Icon: IconShop, roles: "adminUp" },
   { href: "/admin/neraca", label: "Banding Harga & Pariwara", Icon: IconScale, roles: "adminUp" },
   { href: "/admin/tukar", label: "Sengketa Tukar", Icon: IconBarter, roles: "adminUp" },
+  { href: "/admin/jastiper", label: "Jastiper", Icon: IconShop, roles: "adminUp" },
   { href: "/admin/setoran", label: "Setoran Lapak", Icon: IconShop, roles: "adminUp" },
   { href: "/admin/promo", label: "Promo Kongsi", Icon: IconScale, roles: "adminUp" },
   { href: "/admin/transfer", label: "Transfer Keluar", Icon: IconScale, roles: "adminUp" },

@@ -49,6 +49,14 @@ model User {
   notifications       Notification[]
   follows             Follow[]
 
+  // Jastiper (dana Jastip TERPISAH dari wallet/Saldo Barter — lihat models di bawah).
+  jastiperProfiles     JastiperProfile[]
+  jastipOffers         JastipOffer[]
+  jastipOrdersPemesan  JastipOrder[]       @relation("JastipPemesan")
+  jastipProofAccesses  JastipProofAccess[]
+  jastipDisputesDibuka JastipDispute[]     @relation("JastipDisputePembuka")
+  jastipDisputesPutus  JastipDispute[]     @relation("JastipDisputePenentu")
+
   @@map("user")
 }
 
@@ -189,9 +197,9 @@ model MerchantProduct {
   is_featured Boolean @default(false) // tampil di Etalase Beranda
   sort        Int     @default(0)
 
-  orderItems OrderItem[]
-  vouchers   Voucher[]
-  auctions   Auction[]
+  orderItems    OrderItem[]
+  vouchers      Voucher[]
+  auctions      Auction[]
   auctionUsulan AuctionUsulan[]
 
   @@index([merchant_id])
@@ -350,7 +358,7 @@ model Auction {
 
   // Materi slide panggung (Ch 8.51): { clues:[{teks,gambar?,suara?}], videos:[url], fasilitas:[string],
   // suaraPembuka?, suaraTebak? }. Hanya teks publik — TIDAK memuat harga rahasia.
-  slides          Json?
+  slides Json?
 
   participants AuctionParticipant[]
   guesses      AuctionGuess[]
@@ -362,20 +370,20 @@ model Auction {
 // Usulan lelang dari lapak (Ch 8.51). Lapak mengisi materi (clue/foto/video/fasilitas) + usul harga deal;
 // pengurus meninjau, mengisi harga set rahasia, lalu membuat lelang (draf). Admin boleh mengisi atas nama lapak.
 model AuctionUsulan {
-  id          String          @id @default(uuid())
-  merchant_id String
-  merchant    Merchant        @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
-  product_id  String
-  product     MerchantProduct @relation(fields: [product_id], references: [id], onDelete: Cascade)
-  slides      Json // { clues, videos, fasilitas } — sama bentuk dengan Auction.slides
-  usul_deal   Int // usulan hak lapak (rupiah) — pengurus boleh ubah
-  status      String          @default("diajukan") // diajukan | diterima | ditolak
-  catatan     String? // catatan pengurus saat menolak/menerima
-  dibuat_oleh String
+  id           String          @id @default(uuid())
+  merchant_id  String
+  merchant     Merchant        @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
+  product_id   String
+  product      MerchantProduct @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  slides       Json // { clues, videos, fasilitas } — sama bentuk dengan Auction.slides
+  usul_deal    Int // usulan hak lapak (rupiah) — pengurus boleh ubah
+  status       String          @default("diajukan") // diajukan | diterima | ditolak
+  catatan      String? // catatan pengurus saat menolak/menerima
+  dibuat_oleh  String
   diputus_oleh String?
-  auction_id  String? // lelang yang terbit setelah diterima
-  created_at  DateTime        @default(now())
-  updated_at  DateTime        @default(now()) @updatedAt
+  auction_id   String? // lelang yang terbit setelah diterima
+  created_at   DateTime        @default(now())
+  updated_at   DateTime        @default(now()) @updatedAt
 
   @@index([merchant_id])
   @@index([status])
@@ -1093,4 +1101,334 @@ model PemakaianDiskon {
   @@unique([diskon_id, order_id])
   @@index([order_id])
   @@map("pemakaian_diskon")
+}
+
+// ============================================================
+// Jastiper — PROTOTIPE/SANDBOX. Menunggu keputusan Tara (docs/product/KEPUTUSAN-BISNIS.md).
+// Dana Jastip = uang per pesanan di tabel jastip_* SENDIRI. Dilarang memakai wallet / balance / topup.
+// Semua angka limit, biaya, dan tenggat yang belum diputus memakai penanda <TBD> di
+// lib/domain/jastiper/aturan.ts dan ditolak oleh gate produksi.
+// ============================================================
+
+// Profil Jastiper: bukan Saudagar, tidak otomatis Bersegel. Reputasi & syarat = blocker C1–C6.
+model JastiperProfile {
+  id              String    @id @default(uuid())
+  user_id         String    @unique
+  user            User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  status          String    @default("calon") // calon | aktif | dibekukan | dicoret
+  rating_rata     Int       @default(0) // rata-rata × 10; 0 = belum ada (ambang = blocker C2)
+  pesanan_selesai Int       @default(0)
+  pembatalan      Int       @default(0)
+  bukti_terlambat Int       @default(0)
+  sanksi_until    DateTime?
+  disetujui_at    DateTime?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  offers  JastipOffer[]
+  orders  JastipOrder[]  @relation("JastipJastiper")
+  proofs  JastipProof[]
+  payouts JastipPayout[]
+
+  @@index([status])
+  @@map("jastiper_profiles")
+}
+
+// Satu snapshot penawaran. Edit apa pun membuat baris baru dengan version+1 (AC-04).
+model JastipOffer {
+  id               String           @id @default(uuid())
+  jenis            String // open_jastip | request_jastip
+  jastiper_id      String?
+  jastiper         JastiperProfile? @relation(fields: [jastiper_id], references: [id], onDelete: SetNull)
+  pemesan_id       String?
+  pemesan          User?            @relation(fields: [pemesan_id], references: [id], onDelete: SetNull)
+  guest_key        String? // draft Minta Titip tamu, sebelum Masuk/Daftar
+  order_id         String? // diisi bila baris ini versi perubahan harga
+  orderVersi       JastipOrder?     @relation("JastipOfferVersi", fields: [order_id], references: [id], onDelete: SetNull)
+  offer_root_id    String? // null = penawaran akar; versi harga menunjuk ke akar (kuota livedi akar)
+  version          Int              @default(1)
+  judul            String
+  kategori         String?
+  lokasi           String?
+  deskripsi        String?
+  foto_url         String // JPEG tanpa metadata; route publik memeriksa status moderasi
+  foto_kota        String?
+  foto_provinsi    String?
+  harga_barang     Int
+  jasa_jastiper    Int              @default(0)
+  biaya_layanan    Int              @default(0) // 0 di sandbox; angka final = blocker D1
+  ongkir           Int              @default(0)
+  biaya_pembayaran Int              @default(0)
+  total            Int
+  kuota            Int
+  kuota_terpakai   Int              @default(0)
+  tenggat_slot     DateTime
+  tenggat_event    DateTime
+  status           String           @default("draf") // menunggu_tinjauan | draf | terbit | diterima | ditolak | ditutup | diganti
+  moderasi_oleh    String?
+  moderasi_alasan  String?
+  moderasi_at      DateTime?
+  alasan_perubahan String?
+  catatan_sandbox  String? // catatan blocker <TBD> yang ditandai saat pembuatan
+  dibuat_oleh      String?
+  created_at       DateTime         @default(now())
+
+  dipakaiOleh JastipOrder[] @relation("JastipOrderSnapshot") // satu penawaran → banyak slot/pesanan
+
+  @@unique([order_id, version])
+  @@index([jenis, status, created_at(sort: Desc)])
+  @@index([status, created_at(sort: Desc)])
+  @@index([tenggat_slot])
+  @@map("jastip_offers")
+}
+
+// Pesanan Jastip. Status = state machine di lib/domain/jastiper/aturan.ts.
+model JastipOrder {
+  id                    String          @id @default(uuid())
+  invoice               String          @unique
+  offer_id              String
+  offer                 JastipOffer     @relation("JastipOrderSnapshot", fields: [offer_id], references: [id], onDelete: Restrict)
+  offer_version         Int
+  pemesan_id            String
+  pemesan               User            @relation("JastipPemesan", fields: [pemesan_id], references: [id], onDelete: Restrict)
+  jastiper_id           String
+  jastiper              JastiperProfile @relation("JastipJastiper", fields: [jastiper_id], references: [id], onDelete: Restrict)
+  jenis                 String // open_jastip | request_jastip
+  status                String          @default("menunggu_pembayaran")
+  total_dana            Int
+  dana_ditahan          Int             @default(0)
+  dibayar               Int             @default(0)
+  tambahan_dibayar      Int             @default(0)
+  setuju_harga_at       DateTime?
+  alasan_harga          String?
+  payout_status         String          @default("belum") // belum | antri | ditahan | dicairkan | batal
+  menunggu_pembelian_at DateTime?
+  bukti_due_at          DateTime?
+  bukti_at              DateTime?
+  selesai_at            DateTime?
+  batal_alasan          String?
+  idempotency_key       String          @unique
+  created_at            DateTime        @default(now())
+  updated_at            DateTime        @updatedAt
+
+  versiOffers    JastipOffer[]           @relation("JastipOfferVersi")
+  ledger         JastipFundTransaction[]
+  paymentEvents  JastipPaymentEvent[]
+  paymentIntents JastipPaymentIntent[]
+  proofs         JastipProof[]
+  handover       JastipHandover?
+  disputes       JastipDispute[]
+  refundRequest  JastipRefundRequest?
+  payout         JastipPayout?
+
+  @@index([status, created_at(sort: Desc)])
+  @@index([jastiper_id, status])
+  @@index([pemesan_id, status])
+  @@map("jastip_orders")
+}
+
+// Ledger Dana Jastip. SATU-SATUNYA tempat mutasi uang Jastip (tidak ada wallet/balance).
+model JastipFundTransaction {
+  id              String      @id @default(uuid())
+  order_id        String
+  order           JastipOrder @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  kind            String // masuk | ditahan | tambahan | dikembalikan | dicairkan | pengurang
+  amount          Int // selalu positif; arah mengikuti kind
+  idempotency_key String
+  note            String?
+  sumber          String      @default("sandbox") // sandbox | doku (gate produksi)
+  created_at      DateTime    @default(now())
+
+  @@unique([order_id, kind, idempotency_key])
+  @@index([order_id, created_at(sort: Desc)])
+  @@map("jastip_fund_transactions")
+}
+
+// Payment intent Jastiper: invoice BEKU per (pesanan, tahap, versi penawaran).
+// Invoice unik + unik gabungan (order_id, jenis, offer_version) membuat perubahan harga berulang
+// memakai -T<versi> tanpa bentrok. Metode & nominal tidak boleh diubah setelah dibuat
+// (dijaga trigger di migrasi 20261205000000_jastip_payment_intent).
+model JastipPaymentIntent {
+  id            String      @id @default(uuid())
+  invoice       String      @unique
+  order_id      String
+  order         JastipOrder @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  jenis         String // pokok | tambahan
+  offer_version Int
+  attempt       Int         @default(1)
+  metode        String // QRIS | VIRTUAL_ACCOUNT_*
+  neto_dana     Int
+  biaya_doku    Int         @default(0)
+  bruto         Int
+  status        String      @default("menunggu") // menyiapkan | menunggu | lunas | kedaluwarsa | batal
+  checkout_url  String?
+  provider_request_id String? @unique // Request-Id Checkout asli untuk release settlement DOKU
+  expires_at    DateTime
+  created_at    DateTime    @default(now())
+  updated_at    DateTime    @updatedAt
+  release       JastipSettlementRelease?
+
+  @@unique([order_id, jenis, offer_version, attempt])
+  @@index([order_id, status])
+  @@map("jastip_payment_intents")
+}
+
+// Satu Request-Id release DOKU per intent lunas. Status tidak pasti tidak boleh
+// di-retry otomatis; operator harus mencocokkan Back Office lebih dulu.
+model JastipSettlementRelease {
+  id                 String              @id @default(uuid())
+  intent_id          String              @unique
+  intent             JastipPaymentIntent @relation(fields: [intent_id], references: [id], onDelete: Restrict)
+  invoice            String
+  bruto              Int
+  checkout_request_id String
+  request_id         String              @unique
+  bank_account_id    String
+  status             String              @default("disiapkan") // disiapkan | tidak_pasti | diterima | terverifikasi
+  settlement_date    String?
+  settlement_amount  Int?
+  response_at        DateTime?
+  error              String?
+  created_at         DateTime            @default(now())
+  updated_at         DateTime            @updatedAt
+
+  @@index([status, created_at])
+  @@map("jastip_settlement_releases")
+}
+
+// Webhook/notifikasi pembayaran yang sudah diverifikasi — external_id unik menolak replay (AC-20).
+model JastipPaymentEvent {
+  id          String      @id @default(uuid())
+  external_id String      @unique
+  order_id    String
+  order       JastipOrder @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  invoice     String
+  amount      Int
+  tujuan      String // dana | tambahan
+  status      String      @default("diproses") // diproses | lunas | ditolak
+  payload     Json?
+  created_at  DateTime    @default(now())
+
+  @@index([order_id])
+  @@map("jastip_payment_events")
+}
+
+// Permintaan refund uang nyata. Tidak mengurangi ledger sampai penerimaan dana diverifikasi.
+model JastipRefundRequest {
+  id              String      @id @default(uuid())
+  order_id        String      @unique
+  order           JastipOrder @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  diminta_oleh    String      // user id pemesan atau admin yang meminta
+  alasan          String
+  nominal_dana    Int         // snapshot dana yang ditahan, belum termasuk biaya DOKU
+  status          String      @default("menunggu_provider")
+  idempotency_key String      @unique
+  created_at      DateTime    @default(now())
+  updated_at      DateTime    @updatedAt
+
+  @@index([status, created_at])
+  @@map("jastip_refund_requests")
+}
+
+// Bukti Beli privat: tanpa lat/long, tanpa EXIF, captured_at = waktu server.
+model JastipProof {
+  id              String          @id @default(uuid())
+  order_id        String
+  order           JastipOrder     @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  offer_version   Int
+  jastiper_id     String
+  jastiper        JastiperProfile @relation(fields: [jastiper_id], references: [id], onDelete: Restrict)
+  storage_key     String
+  hash_file       String
+  captured_at     DateTime // waktu server saat upload, bukan EXIF kamera
+  kota            String? // maksimal kota/provinsi, opsional, deklaratif
+  provinsi        String?
+  exif_dibuang    Boolean         @default(false) // wajib true sebelum disimpan
+  status          String          @default("aktif") // aktif | diganti
+  idempotency_key String          @unique
+  created_at      DateTime        @default(now())
+
+  akses JastipProofAccess[]
+
+  @@index([order_id, status])
+  @@map("jastip_proofs")
+}
+
+// Audit akses Bukti Beli (siapa, kapan, order mana).
+model JastipProofAccess {
+  id         String      @id @default(uuid())
+  proof_id   String
+  proof      JastipProof @relation(fields: [proof_id], references: [id], onDelete: Cascade)
+  user_id    String
+  user       User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  created_at DateTime    @default(now())
+
+  @@index([proof_id, created_at(sort: Desc)])
+  @@map("jastip_proof_access")
+}
+
+// Serah terima dua pihak ATAU resi manual. Satu konfirmasi tidak mencairkan dana.
+model JastipHandover {
+  id                     String      @id @default(uuid())
+  order_id               String      @unique
+  order                  JastipOrder @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  mode                   String // dua_pihak | resi_manual
+  kode                   String?
+  resi                   String?
+  resi_foto_key          String?
+  jastiper_konfirmasi_at DateTime?
+  pemesan_konfirmasi_at  DateTime?
+  auto_confirm_at        DateTime?
+  selesai_at             DateTime?
+  idempotency_key        String      @unique
+  created_at             DateTime    @default(now())
+
+  @@map("jastip_handovers")
+}
+
+// Sengketa: membuka = membekukan payout; putusan wajib alasan + pihak bersalah + foto.
+model JastipDispute {
+  id              String      @id @default(uuid())
+  order_id        String
+  order           JastipOrder @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  pembuka_id      String
+  pembuka         User        @relation("JastipDisputePembuka", fields: [pembuka_id], references: [id], onDelete: Restrict)
+  alasan          String
+  foto_key        String
+  status          String      @default("terbuka") // terbuka | sah | batal
+  pihak_bersalah  String? // pemesan | jastiper | tidak_ada
+  putus_oleh      String?
+  penentu         User?       @relation("JastipDisputePenentu", fields: [putus_oleh], references: [id], onDelete: SetNull)
+  putus_alasan    String?
+  putus_at        DateTime?
+  eskalasi_at     DateTime?
+  idempotency_key String      @unique
+  created_at      DateTime    @default(now())
+
+  @@index([status, created_at])
+  @@index([order_id])
+  @@map("jastip_disputes")
+}
+
+// Pencairan: tepat satu per order_id, setelah selesai tanpa sengketa.
+model JastipPayout {
+  id                 String          @id @default(uuid())
+  order_id           String          @unique
+  order              JastipOrder     @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  jastiper_id        String
+  jastiper           JastiperProfile @relation(fields: [jastiper_id], references: [id], onDelete: Restrict)
+  nominal            Int
+  biaya_transfer     Int             @default(0)
+  rekening_bank      String?
+  rekening_nomor     String?
+  rekening_atas_nama String?
+  status             String          @default("antri") // antri | dibayar | batal
+  idempotency_key    String          @unique
+  dibayar_at         DateTime?
+  dibayar_oleh       String?
+  referensi          String?
+  created_at         DateTime        @default(now())
+
+  @@index([status])
+  @@map("jastip_payouts")
 }
