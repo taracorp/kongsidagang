@@ -199,3 +199,15 @@ Temuan lama di atas adalah catatan historis; status terakhir sebagai berikut:
   terbukti; service code 42/43 baru tersedia di produksi 7 Des 2026 16:00; split
   settlement, mutasi bank, refund, dan rekonsiliasi belum diuji. Payout uang nyata
   tetap ditutup.
+
+## Pembaruan deploy checkpoint publik (5 Des 2026, ±17.20 WIB)
+
+- Produksi kini menjalankan kode `d986d51` (branch `deploy/jastiper-checkpoint-20261205`,
+  dokumentasi `f158e80`). `GET /jastiper` = **200** untuk tamu; `/jastiper/bayar/uji` = **404**;
+  webhook/order sandbox = **503**; `/admin/jastiper` mengalihkan ke `/masuk`.
+- 11 migrasi Jastip diterapkan setelah backup `kongsi-pre-jastiper-20261205-101938.dump`
+  (sha256 `f5a2ecd3…cea583`); `prisma migrate status` = 34/34.
+- Tidak ada pesanan, payment intent, payment event, refund request, atau payout Jastip
+  di DB produksi (semua 0). Tidak ada uang nyata/refund/pencairan yang dipanggil.
+- Pembayaran, refund, dan pencairan uang nyata **tetap tertutup**; gate G5 dan UAT
+  DOKU/refund/payout masih menjadi blocker. Rincian: `docs/jastiper/CHECKPOINT-DEPLOY-2026-12-05.md`.
