@@ -45,6 +45,7 @@ Titik rollback = **git tag annotated** `kd-*`. Lihat semua: `git tag -l 'kd-*' -
 | `kd-lelang-v2` | f96d8b0 | 2026-10-13 | Fase 4: Balai Lelang dibangun ulang — pemenang wajib bayar, peringkat 2–3, sekali jalan, titipan = harga deal (Ch 8.39) | migrasi `20261013150000_lelang_v2` (dev ✓, produksi ✓ 13 Okt) |
 | `kd-klaim-asuransi` | 6aabf32 | 2026-10-13 | Fase 5: klaim asuransi kurir diteruskan setelah cair (Ch 8.41) | migrasi `20261013160000_klaim_asuransi` (dev ✓, produksi ✓ 13 Okt) |
 | `kd-diskon` | 3c4f272 | 2026-10-14 | Diskon ala Shopee (lapak & Kongsi), durasi fase lelang, paket Signature Beauty Center (Ch 8.44) | migrasi `20261013170000_diskon` (dev ✓, produksi: saat deploy) |
+| `kd-jastiper-checkpoint` | d986d51 | 2026-12-05 | **Checkpoint publik Jastiper**: halaman/API/domain, Bukti Beli privat, admin, 11 migrasi aditif; pembayaran/refund/pencairan uang nyata tetap ditolak guard (Ch 8.55) | 11 migrasi `jastip_*` (produksi ✓ 5 Des, 34/34) |
 
 ## Prosedur
 
